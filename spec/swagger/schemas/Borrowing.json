@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "required": [
+    "id",
+    "borrowed_at",
+    "due_at",
+    "reader",
+    "overdue"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "borrowed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "due_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "returned_at": {
+      "type": "string",
+      "format": "date-time",
+      "nullable": true
+    },
+    "overdue": {
+      "type": "boolean",
+      "description": "Not returned and past due_at"
+    },
+    "reader": {
+      "$ref": "#/components/schemas/Reader"
+    }
+  }
+}

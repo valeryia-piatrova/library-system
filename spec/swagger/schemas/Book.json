@@ -1,0 +1,11 @@
+{
+  "allOf": [
+    { "$ref": "#/components/schemas/BookSummary" },
+    {
+      "type": "object",
+      "properties": {
+        "borrowings": { "type": "array", "items": { "$ref": "#/components/schemas/Borrowing" } }
+      }
+    }
+  ]
+}

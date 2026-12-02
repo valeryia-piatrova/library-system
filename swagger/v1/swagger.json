@@ -14,8 +14,288 @@
       }
     }
   ],
-  "paths": {},
+  "paths": {
+    "/api/v1/books": {
+      "get": {
+        "summary": "List books",
+        "tags": [
+          "Books"
+        ],
+        "responses": {
+          "200": {
+            "description": "books listed without borrowing history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BookSummary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a book",
+        "tags": [
+          "Books"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "book created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "invalid book",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "serial_number",
+                  "title",
+                  "author"
+                ],
+                "properties": {
+                  "serial_number": {
+                    "type": "integer",
+                    "minimum": 100000,
+                    "maximum": 999999
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{serial_number}": {
+      "parameters": [
+        {
+          "name": "serial_number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Show book",
+        "tags": [
+          "Books"
+        ],
+        "parameters": [
+          {
+            "name": "borrowings",
+            "in": "query",
+            "required": false,
+            "description": "Include the book's borrowing history",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "book found with borrowing history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "book not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete an available book",
+        "tags": [
+          "Books"
+        ],
+        "responses": {
+          "204": {
+            "description": "book deleted"
+          }
+        }
+      }
+    }
+  },
   "components": {
-    "schemas": {}
+    "schemas": {
+      "Book": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/BookSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "borrowings": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Borrowing"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "BookSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "serial_number",
+          "title",
+          "author",
+          "available"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "serial_number": {
+            "type": "integer",
+            "minimum": 100000,
+            "maximum": 999999
+          },
+          "title": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Borrowing": {
+        "type": "object",
+        "required": [
+          "id",
+          "borrowed_at",
+          "due_at",
+          "reader",
+          "overdue"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "borrowed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "due_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "returned_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "Not returned and past due_at"
+          },
+          "reader": {
+            "$ref": "#/components/schemas/Reader"
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "details": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Reader": {
+        "type": "object",
+        "required": [
+          "id",
+          "card_number",
+          "name",
+          "email"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "card_number": {
+            "type": "integer",
+            "minimum": 100000,
+            "maximum": 999999
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      }
+    }
   }
 }

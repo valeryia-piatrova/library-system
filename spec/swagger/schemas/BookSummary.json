@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["id", "serial_number", "title", "author", "available"],
+  "properties": {
+    "id": { "type": "integer" },
+    "serial_number": { "type": "integer", "minimum": 100000, "maximum": 999999 },
+    "title": { "type": "string" },
+    "author": { "type": "string" },
+    "available": { "type": "boolean" }
+  }
+}
