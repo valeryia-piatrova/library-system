@@ -1,0 +1,34 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  username: <%= ENV.fetch("DB_USERNAME", ENV.fetch("USER", "postgres")) %>
+  password: <%= ENV.fetch("DB_PASSWORD", "") %>
+
+development:
+  primary: &development_primary
+    <<: *default
+    database: library_development
+  queue:
+    <<: *development_primary
+    database: library_development_queue
+    migrations_paths: db/queue_migrate
+
+test:
+  primary: &test_primary
+    <<: *default
+    database: library_test
+  queue:
+    <<: *test_primary
+    database: library_test_queue
+    migrations_paths: db/queue_migrate
+
+production:
+  primary: &primary_production
+    <<: *default
+    database: <%= ENV.fetch("DB_NAME", "library_production") %>
+  queue:
+    <<: *primary_production
+    database: <%= ENV.fetch("QUEUE_DB_NAME", "library_production_queue") %>
+    migrations_paths: db/queue_migrate
