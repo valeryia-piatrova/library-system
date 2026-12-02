@@ -7,6 +7,10 @@ gem "pg", "~> 1.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 gem "paper_trail", "~> 17.0"
+gem "rswag-api", "~> 2.16"
+gem "rswag-ui", "~> 2.16"
+# rswag-ui requires ostruct, which left the default gems in Ruby 4.0
+gem "ostruct"
 # Build JSON APIs with ease [https://github.com/rails/jbuilder]
 # gem "jbuilder"
 
@@ -26,6 +30,7 @@ group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "rspec-rails", "~> 7.1"
+  gem "rswag-specs", "~> 2.16"
 
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
