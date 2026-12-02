@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       resources :books, only: %i[index show create destroy], param: :serial_number, constraints: { serial_number: /\d{6}/ }
+      resources :readers, only: %i[create show], param: :card_number, constraints: { card_number: /\d{6}/ }
     end
   end
 end

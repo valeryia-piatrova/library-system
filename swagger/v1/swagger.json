@@ -155,6 +155,85 @@
           }
         }
       }
+    },
+    "/api/v1/readers": {
+      "post": {
+        "summary": "Register a reader",
+        "tags": [
+          "Readers"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "reader registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reader"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "card_number",
+                  "name",
+                  "email"
+                ],
+                "properties": {
+                  "card_number": {
+                    "type": "integer",
+                    "minimum": 100000,
+                    "maximum": 999999
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/readers/{card_number}": {
+      "parameters": [
+        {
+          "name": "card_number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Show a reader",
+        "tags": [
+          "Readers"
+        ],
+        "responses": {
+          "200": {
+            "description": "reader found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reader"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
