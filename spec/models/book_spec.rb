@@ -36,4 +36,22 @@ RSpec.describe Book do
     expect { book.return! }.to raise_error(ActiveRecord::RecordNotSaved)
   end
 
+  it "keeps a PaperTrail version when deleted" do
+    book.destroy!
+
+    version = PaperTrail::Version.where(item_type: "Book", item_id: book.id, event: "destroy").sole
+    expect(version.event).to eq("destroy")
+    expect(version.object).to include("123456", "The Dispossessed")
+  end
+
+  it "keeps PaperTrail versions of a book and its borrowing when deleted" do
+    borrowing = book.borrow!(reader)
+    book.return!
+    book.destroy!
+
+    book_version = PaperTrail::Version.where(item_type: "Book", item_id: book.id, event: "destroy").sole
+    borrowing_version = PaperTrail::Version.where(item_type: "Borrowing", item_id: borrowing.id, event: "destroy").sole
+    expect(book_version.object).to include("123456", "The Dispossessed")
+    expect(borrowing_version.object).to include("book_id", "reader_id")
+  end
 end

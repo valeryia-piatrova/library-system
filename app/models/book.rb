@@ -1,4 +1,6 @@
 class Book < ApplicationRecord
+  has_paper_trail
+
   enum :status, { available: "available", borrowed: "borrowed" }
 
   has_many :borrowings, -> { order(borrowed_at: :desc) }, dependent: :destroy

@@ -1,4 +1,6 @@
 class Borrowing < ApplicationRecord
+  has_paper_trail
+
   LOAN_PERIOD = 30.days
 
   belongs_to :book

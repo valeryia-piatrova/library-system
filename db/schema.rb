@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_124755) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_133512) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_124755) do
     t.index "lower((email)::text)", name: "index_readers_on_lower_email", unique: true
     t.index ["card_number"], name: "index_readers_on_card_number", unique: true
     t.check_constraint "card_number >= 100000 AND card_number <= 999999", name: "readers_card_number_six_digits"
+  end
+
+  create_table "versions", force: :cascade do |t|
+    t.string "item_type", null: false
+    t.bigint "item_id", null: false
+    t.string "event", null: false
+    t.string "whodunnit"
+    t.text "object"
+    t.text "object_changes"
+    t.datetime "created_at"
+    t.index ["created_at"], name: "index_versions_on_created_at"
+    t.index ["item_type", "item_id"], name: "index_versions_on_item_type_and_item_id"
   end
 
   add_foreign_key "borrowings", "books"
