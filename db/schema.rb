@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_104402) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_124755) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -26,6 +26,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_104402) do
     t.check_constraint "status::text = ANY (ARRAY['available'::character varying, 'borrowed'::character varying]::text[])", name: "books_status_valid"
   end
 
+  create_table "borrowings", force: :cascade do |t|
+    t.bigint "book_id", null: false
+    t.bigint "reader_id", null: false
+    t.datetime "borrowed_at", null: false
+    t.datetime "due_at", null: false
+    t.datetime "returned_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["book_id", "borrowed_at"], name: "index_borrowings_on_book_id_and_borrowed_at"
+    t.index ["book_id"], name: "index_borrowings_on_active_book", unique: true, where: "(returned_at IS NULL)"
+    t.index ["book_id"], name: "index_borrowings_on_book_id"
+    t.index ["reader_id"], name: "index_borrowings_on_reader_id"
+  end
+
   create_table "readers", force: :cascade do |t|
     t.integer "card_number", null: false
     t.string "name", null: false
@@ -36,4 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_104402) do
     t.index ["card_number"], name: "index_readers_on_card_number", unique: true
     t.check_constraint "card_number >= 100000 AND card_number <= 999999", name: "readers_card_number_six_digits"
   end
+
+  add_foreign_key "borrowings", "books"
+  add_foreign_key "borrowings", "readers"
 end
