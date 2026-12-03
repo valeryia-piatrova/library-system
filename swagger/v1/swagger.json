@@ -156,6 +156,116 @@
         }
       }
     },
+    "/api/v1/books/{serial_number}/borrow": {
+      "parameters": [
+        {
+          "name": "serial_number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Borrow a book",
+        "tags": [
+          "Books"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "book borrowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "reader card number missing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "reader not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "book already borrowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BorrowRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/books/{serial_number}/return": {
+      "parameters": [
+        {
+          "name": "serial_number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "post": {
+        "summary": "Return a book",
+        "tags": [
+          "Books"
+        ],
+        "responses": {
+          "200": {
+            "description": "book returned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Book"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "book is not borrowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/readers": {
       "post": {
         "summary": "Register a reader",
@@ -282,6 +392,19 @@
           },
           "available": {
             "type": "boolean"
+          }
+        }
+      },
+      "BorrowRequest": {
+        "type": "object",
+        "required": [
+          "reader_card_number"
+        ],
+        "properties": {
+          "reader_card_number": {
+            "type": "integer",
+            "minimum": 100000,
+            "maximum": 999999
           }
         }
       },

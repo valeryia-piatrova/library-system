@@ -1,0 +1,7 @@
+{
+  "type": "object",
+  "required": ["reader_card_number"],
+  "properties": {
+    "reader_card_number": { "type": "integer", "minimum": 100000, "maximum": 999999 }
+  }
+}

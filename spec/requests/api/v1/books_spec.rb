@@ -92,4 +92,75 @@ RSpec.describe "Books API", type: :request do
       end
     end
   end
+
+  path "/api/v1/books/{serial_number}/borrow" do
+    parameter name: :serial_number, in: :path, type: :integer, required: true
+    post("Borrow a book") do
+      tags "Books"
+      consumes "application/json"
+      produces "application/json"
+      parameter name: :request_body, in: :body, schema: { "$ref" => "#/components/schemas/BorrowRequest" }
+      response(201, "book borrowed") do
+        let(:serial_number) { Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin").serial_number }
+        let(:request_body) do
+          Reader.create!(card_number: 654_321, name: "Ada Reader", email: "ada@example.test")
+          { reader_card_number: 654_321 }
+        end
+        schema "$ref" => "#/components/schemas/Book"
+        run_test!
+      end
+      response(400, "reader card number missing") do
+        let(:serial_number) { Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin").serial_number }
+        let(:request_body) { {} }
+        schema "$ref" => "#/components/schemas/Error"
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("bad_request")
+        end
+      end
+      response(404, "reader not found") do
+        let(:serial_number) { Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin").serial_number }
+        let(:request_body) { { reader_card_number: 999_999 } }
+        schema "$ref" => "#/components/schemas/Error"
+        run_test! do |response|
+          expect(Book.find_by(serial_number: 123_456)).to be_available
+        end
+      end
+      response(409, "book already borrowed") do
+        let(:serial_number) do
+          book = Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin")
+          reader = Reader.create!(card_number: 654_321, name: "Ada Reader", email: "ada@example.test")
+          book.borrow!(reader)
+          book.serial_number
+        end
+        let(:request_body) { { reader_card_number: 654_321 } }
+        schema "$ref" => "#/components/schemas/Error"
+        run_test!
+      end
+    end
+  end
+
+  path "/api/v1/books/{serial_number}/return" do
+    parameter name: :serial_number, in: :path, type: :integer, required: true
+    post("Return a book") do
+      tags "Books"
+      produces "application/json"
+      response(200, "book returned") do
+        let(:serial_number) do
+          book = Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin")
+          book.borrow!(Reader.create!(card_number: 654_321, name: "Ada Reader", email: "ada@example.test"))
+          book.serial_number
+        end
+        schema "$ref" => "#/components/schemas/Book"
+        run_test!
+      end
+      response(409, "book is not borrowed") do
+        let(:serial_number) { Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin").serial_number }
+        schema "$ref" => "#/components/schemas/Error"
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("invalid_transition")
+          expect(response.parsed_body.dig("error", "message")).to eq("Cannot return: book is available")
+        end
+      end
+    end
+  end
 end
