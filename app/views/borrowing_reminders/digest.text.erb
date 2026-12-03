@@ -1,0 +1,17 @@
+Hello <%= reader.name %>,
+<% if due_in_0_days.any? %>
+
+Please return these books today:
+<% due_in_0_days.each do |borrowing| %>
+- <%= borrowing.book.title %> (serial <%= borrowing.book.serial_number %>)
+<% end %>
+<% end %>
+<% if due_in_3_days.any? %>
+
+These books are due in 3 days, on <%= due_in_3_days.first.due_at.to_date.iso8601 %>:
+<% due_in_3_days.each do |borrowing| %>
+- <%= borrowing.book.title %> (serial <%= borrowing.book.serial_number %>)
+<% end %>
+<% end %>
+
+Library Team
