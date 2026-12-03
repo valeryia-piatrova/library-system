@@ -1,0 +1,20 @@
+{
+  "allOf": [
+    { "$ref": "#/components/schemas/Borrowing" },
+    {
+      "type": "object",
+      "required": ["book"],
+      "properties": {
+        "book": {
+          "type": "object",
+          "required": ["serial_number", "title", "author"],
+          "properties": {
+            "serial_number": { "type": "integer" },
+            "title": { "type": "string" },
+            "author": { "type": "string" }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -344,6 +344,62 @@
           }
         }
       }
+    },
+    "/api/v1/readers/{card_number}/borrowings": {
+      "parameters": [
+        {
+          "name": "card_number",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "status",
+          "in": "query",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "enum": [
+              "active",
+              "overdue"
+            ]
+          },
+          "description": "Only open loans, or only open loans past their due date"
+        }
+      ],
+      "get": {
+        "summary": "List a reader's borrowings",
+        "tags": [
+          "Readers"
+        ],
+        "responses": {
+          "200": {
+            "description": "overdue borrowings only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReaderBorrowing"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "reader not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -497,6 +553,40 @@
             "format": "email"
           }
         }
+      },
+      "ReaderBorrowing": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Borrowing"
+          },
+          {
+            "type": "object",
+            "required": [
+              "book"
+            ],
+            "properties": {
+              "book": {
+                "type": "object",
+                "required": [
+                  "serial_number",
+                  "title",
+                  "author"
+                ],
+                "properties": {
+                  "serial_number": {
+                    "type": "integer"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "author": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }

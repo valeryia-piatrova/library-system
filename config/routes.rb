@@ -12,7 +12,9 @@ Rails.application.routes.draw do
           resource :return, only: :create
         end
       end
-      resources :readers, only: %i[create show], param: :card_number, constraints: { card_number: /\d{6}/ }
+      resources :readers, only: %i[create show], param: :card_number, constraints: { card_number: /\d{6}/ } do
+        resources :borrowings, only: :index, module: :readers
+      end
     end
   end
 end
