@@ -5,11 +5,27 @@ RSpec.describe "Books API", type: :request do
     get("List books") do
       tags "Books"
       produces "application/json"
+      parameter name: :after, in: :query, type: :integer, required: false,
+        description: "Return books with a serial number greater than this one"
+
       response(200, "books listed without borrowing history") do
+        let(:after) { nil }
         before { Book.create!(serial_number: 123_456, title: "The Dispossessed", author: "Ursula K. Le Guin") }
         schema type: :array, items: { "$ref" => "#/components/schemas/BookSummary" }
         run_test! do |response|
           expect(response.parsed_body.sole).not_to have_key("borrowings")
+        end
+      end
+
+      response(200, "books listed one page at a time") do
+        let(:after) { 100_001 }
+        before do
+          stub_const("Api::V1::BooksController::PAGE_SIZE", 2)
+          4.times { Book.create!(serial_number: 100_001 + it, title: "Book", author: "A") }
+        end
+        schema type: :array, items: { "$ref" => "#/components/schemas/BookSummary" }
+        run_test! do |response|
+          expect(response.parsed_body.pluck("serial_number")).to eq([ 100_002, 100_003 ])
         end
       end
     end

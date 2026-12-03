@@ -21,9 +21,20 @@
         "tags": [
           "Books"
         ],
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "description": "Return books with a serial number greater than this one",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "books listed without borrowing history",
+            "description": "books listed one page at a time",
             "content": {
               "application/json": {
                 "schema": {

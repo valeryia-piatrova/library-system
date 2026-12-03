@@ -1,8 +1,11 @@
 module Api
   module V1
     class BooksController < BaseController
+      PAGE_SIZE = 100
+
       def index
-        books = Book.order(:serial_number)
+        books = Book.order(:serial_number).limit(PAGE_SIZE)
+        books = books.where("serial_number > ?", params[:after].to_i) if params[:after]
         render json: Panko::ArraySerializer.new(books, each_serializer: BookSerializer).to_json
       end
 
