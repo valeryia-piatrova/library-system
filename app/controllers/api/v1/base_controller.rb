@@ -6,6 +6,7 @@ module Api
       rescue_from ActiveRecord::RecordInvalid, with: :render_unprocessable_entity
       rescue_from ActionController::ParameterMissing, with: :render_bad_request
       rescue_from ActiveRecord::RecordNotSaved, with: :render_invalid_transition
+      rescue_from Reader::BorrowingRefused, with: :render_borrowing_refused
 
       private
 
@@ -14,6 +15,9 @@ module Api
       end
 
       def render_unprocessable_entity(error)
+        refusal = error.record.errors.find { it.type.in?(%i[reader_has_overdue_borrowings borrowing_limit_reached]) }
+        return render_error(refusal.type.to_s, refusal.message, status: :conflict) if refusal
+
         render_error("validation_failed", "Validation failed", details: error.record.errors.full_messages, status: :unprocessable_entity)
       end
 
@@ -27,6 +31,10 @@ module Api
 
       def render_invalid_transition(error)
         render_error("invalid_transition", error.message, status: :conflict)
+      end
+
+      def render_borrowing_refused(error)
+        render_error(error.code, error.message, status: :conflict)
       end
 
       def render_error(code, message, status:, details: nil)

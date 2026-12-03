@@ -205,7 +205,7 @@
             }
           },
           "409": {
-            "description": "book already borrowed",
+            "description": "reader is at the borrowing limit",
             "content": {
               "application/json": {
                 "schema": {

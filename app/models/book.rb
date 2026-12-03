@@ -11,6 +11,8 @@ class Book < ApplicationRecord
 
   def borrow!(reader, at: Time.current)
     with_lock do
+      reader.lock!
+      reader.ensure_can_borrow!
       raise ActiveRecord::RecordNotSaved, "Cannot borrow: book is #{status}" unless available?
 
       update!(status: :borrowed)

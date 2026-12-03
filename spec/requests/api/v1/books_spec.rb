@@ -136,6 +136,30 @@ RSpec.describe "Books API", type: :request do
         schema "$ref" => "#/components/schemas/Error"
         run_test!
       end
+      response(409, "reader has overdue borrowings") do
+        let(:serial_number) { Book.create!(serial_number: 123_459, title: "Another book", author: "A. Author").serial_number }
+        let(:request_body) do
+          reader = Reader.create!(card_number: 654_322, name: "Late Reader", email: "late@example.test")
+          Book.create!(serial_number: 123_460, title: "Overdue book", author: "A. Author").borrow!(reader, at: 40.days.ago)
+          { reader_card_number: reader.card_number }
+        end
+        schema "$ref" => "#/components/schemas/Error"
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("reader_has_overdue_borrowings")
+        end
+      end
+      response(409, "reader is at the borrowing limit") do
+        let(:serial_number) { Book.create!(serial_number: 199_999, title: "One too many", author: "A. Author").serial_number }
+        let(:request_body) do
+          reader = Reader.create!(card_number: 654_323, name: "Busy Reader", email: "busy@example.test")
+          Reader::BORROWING_LIMIT.times { Book.create!(serial_number: 190_000 + it, title: "Book", author: "A. Author").borrow!(reader) }
+          { reader_card_number: reader.card_number }
+        end
+        schema "$ref" => "#/components/schemas/Error"
+        run_test! do |response|
+          expect(response.parsed_body.dig("error", "code")).to eq("borrowing_limit_reached")
+        end
+      end
     end
   end
 
