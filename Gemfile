@@ -7,7 +7,7 @@ gem "pg", "~> 1.1"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 gem "paper_trail", "~> 17.0"
-gem "panko_serializer", "~> 0.8"
+gem "panko_serializer", "~> 1.1"
 gem "rswag-api", "~> 2.16"
 gem "rswag-ui", "~> 2.16"
 # rswag-ui requires ostruct, which left the default gems in Ruby 4.0
